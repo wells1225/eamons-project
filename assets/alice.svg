@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="50" fill="#b0efe0"/>
+  <clipPath id="circle"><circle cx="50" cy="50" r="50"/></clipPath>
+  <g clip-path="url(#circle)">
+    <path fill="#182a41" d="M22 68C13 60 25 53 22 40 19 17 42 8 52 14c18-3 29 13 26 31-2 12 11 18 1 26S30 80 22 68"/>
+    <path fill="#0b817a" d="M12 102Q13 76 42 73H58Q86 76 88 102"/>
+    <path fill="#ef9e72" d="M41 60h18v15Q50 87 41 75"/>
+    <path fill="#cc7054" d="M41 64v5q7 7 18 2v-9"/>
+    <g fill="#ffbd8f">
+      <circle cx="28" cy="46" r="6"/><circle cx="72" cy="46" r="6"/>
+      <path d="M29 40Q29 20 50 20T71 40v8Q70 64 51 69Q30 65 29 48"/>
+    </g>
+    <path fill="#182a41" d="M26 41Q19 16 49 16Q74 14 75 41 59 37 54 25 45 39 26 41"/>
+    <g stroke="#182a41" stroke-width="2.3" stroke-linecap="round" fill="none">
+      <path d="M36 41q3-2 7-1m13 0q4-1 7 1M45 56q5 5 11 0"/>
+      <path stroke-width="3.6" d="M40 46v2m19-2v2"/>
+      <path stroke="#d37358" stroke-width="1.6" d="M50 47l-1 5h2"/>
+      <path stroke="#ffdf75" stroke-width="3.5" d="M25 51v4m50-4v4"/>
+      <path stroke="#78dcc9" d="M36 74q12 21 28 0M28 92v9m44-9v9"/>
+      <path stroke="#465672" d="M29 31q2-9 12-11m22 2 5 5"/>
+    </g>
+  </g>
+</svg>

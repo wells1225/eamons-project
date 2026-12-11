@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Eamon’s Cipher Lab</title>
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="lessons/diffie-hellman.js"></script>
+  <script defer src="lessons/rsa.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="exchange" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></symbol>
+    <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="tip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-9v.3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="logo"><svg aria-hidden="true"><use href="#lock"/></svg></span>Eamon’s Cipher Lab</div>
+      <button id="guide"><svg aria-hidden="true"><use href="#book"/></svg>How to use</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 id="title"></h1>
+        <p id="description"></p>
+      </div>
+      <div id="lessons" role="group" aria-label="Choose a lesson">
+        <button id="dh" aria-pressed="true"><svg aria-hidden="true"><use href="#exchange"/></svg>Diffie–Hellman</button>
+        <button id="rsa" aria-pressed="false"><svg aria-hidden="true"><use href="#lock"/></svg>RSA</button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to run this offline lesson.</noscript>
+    <div class="panels">
+      <section class="panel diagram" aria-labelledby="diagram-title">
+        <div class="heading">
+          <h2 id="diagram-title"><svg aria-hidden="true"><use href="#exchange"/></svg>Exchange diagram</h2>
+          <div id="parameters" aria-label="Lesson constants"></div>
+        </div>
+        <div class="stage">
+          <div id="alice" class="person">
+            <img width="92" height="92" src="assets/alice.svg" alt="">
+            <h3>Alice</h3>
+            <div class="values"></div>
+          </div>
+          <div class="channel">
+            <div class="channel-label"><svg aria-hidden="true"><use href="#world"/></svg>Public channel</div>
+            <div id="messages"></div>
+          </div>
+          <div id="bob" class="person">
+            <img width="92" height="92" src="assets/bob.svg" alt="">
+            <h3>Bob</h3>
+            <div class="values"></div>
+          </div>
+        </div>
+        <div id="error" role="alert"></div>
+        <div class="controls" role="group" aria-label="Playback">
+          <span id="count"></span>
+          <div class="transport">
+            <button id="back" aria-label="Back one step" title="Back (←)"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+            <button id="play"><svg aria-hidden="true"><use href="#start"/></svg><span>Play</span></button>
+            <button id="next" aria-label="Next step" title="Next (→)"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+          </div>
+          <button id="reset" title="Return to step one"><svg aria-hidden="true"><use href="#restart"/></svg>Reset</button>
+        </div>
+      </section>
+      <section class="panel explorer" aria-labelledby="math-title">
+        <div class="heading"><h2 id="math-title"><span aria-hidden="true">ƒx</span> Math explorer</h2></div>
+        <div id="steps"></div>
+      </section>
+    </div>
+    <div id="announce" class="visually-hidden" role="status" aria-atomic="true"></div>
+    <footer><svg aria-hidden="true"><use href="#tip"/></svg>For learning only. Use invented numbers. These examples cannot protect real data.</footer>
+  </main>
+  <dialog aria-labelledby="help-title">
+    <h2 id="help-title">How to use the lab</h2>
+    <p>Choose a lesson. Change a number with the + and − buttons, or type in the box. An edit returns you to the first step.</p>
+    <p>Select any step or message to see its math. A dashed arrow shows a future message. Only values on the public channel travel between Alice and Bob.</p>
+    <p><kbd>←</kbd> and <kbd>→</kbd> move one step. Press <kbd>Space</kbd> to play or pause when focus is outside a control. Reset keeps your numbers.</p>
+    <p>All calculations happen here. Reload the page to restore the examples.</p>
+    <button id="close">Got it</button>
+  </dialog>
+</body>
+</html>
