@@ -261,6 +261,17 @@ test('offline Firefox lesson', { timeout: 60000 }, async t => {
   await edit('#u', '0');
   assert.ok(await read('#error'));
   assert.equal(await read('#messages'), '');
+  await edit('#coef-b', '');
+  await edit('#v', 'x');
+  await click('#bob [data-change="1"]');
+  await edit('#u', '8');
+  await click('#alice [data-change="1"]');
+  assert.deepEqual(await run('return ["#v", "#u"].map(id => document.querySelector(id).value)'), ['7', '9']);
+  assert.equal(await read('#error'), '');
+  assert.equal(await read('#messages'), '');
+  assert.ok(await run('return document.querySelector("#play").disabled'));
+  await edit('#coef-b', '0');
+  assert.equal(await read('#count'), 'Step 1 of 8');
   await click('#example');
   assert.equal(await read('#count'), 'Step 1 of 8');
   assert.match(await read('#equation'), /mod 17/);
