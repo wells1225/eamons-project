@@ -23,7 +23,7 @@ const diffieHellman = {
     return [
       {
         title: 'Agree on public values',
-        explanation: 'Everyone can see the prime p and base g. Alice and Bob each choose a private exponent. Try changing a or b in the diagram.',
+        explanation: 'Everyone can see the prime p and base g. Each person chooses a private exponent. Predict which arrow changes when you edit Alice’s a.',
         formula: 'Prime p · Base g',
         calculation: 'p = 23     g = 5',
         alice: [null, null], bob: [null, null],
@@ -38,7 +38,7 @@ const diffieHellman = {
       },
       {
         title: 'Bob sends B',
-        explanation: 'Bob uses the same base with his own exponent. Alice receives B. Anyone watching the channel can see A and B.',
+        explanation: 'Bob uses his own exponent. Changing Alice’s a leaves B alone. Anyone watching the channel can see A and B.',
         formula: 'B = g^b mod p',
         calculation: `5^${b} mod 23 = ${B}`,
         message: { from: 'bob', symbol: 'B', text: `B = ${B}` },
@@ -58,6 +58,7 @@ const diffieHellman = {
         explanation: warning
           ? `Both get ${bobSecret} because a × b = b × a. ${warning}`
           : `Both get ${bobSecret}. Raising a power to another power multiplies the exponents. Since a × b = b × a, the order makes no difference.`,
+        experiment: { id: 'a', value: a === 1 ? 6 : 1, prompt: a === 1 ? 'Change Alice’s exponent' : 'Can a public value equal the result?' },
         formula: 's = A^b mod p',
         calculation: `${A}^${b} mod 23 = ${bobSecret}`,
         alice: [B, aliceSecret], bob: [A, bobSecret],

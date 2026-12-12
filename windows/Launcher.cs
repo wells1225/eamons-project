@@ -9,6 +9,7 @@ internal static class Launcher
     private static readonly string[] Files = {
         "index.html", "styles.css", "lab.js",
         "lessons/diffie-hellman.js", "lessons/rsa.js",
+        "lessons/ecc.js", "lessons/curve-view.js",
         "assets/icon.svg", "assets/alice.svg", "assets/bob.svg"
     };
 

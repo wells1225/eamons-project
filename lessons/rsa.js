@@ -2,7 +2,7 @@
 
 const rsa = {
   title: 'RSA encryption',
-  description: 'Instead of agreeing on a new number, Alice sends a message she already knows.',
+  description: 'How can Alice send Bob a number using a key everyone can see?',
   parameters: ['Bob’s private primes · p = 5, q = 11'],
   people: {
     alice: { input: { id: 'm', label: 'Message m', min: 0, max: 54, initial: 7 }, rows: ['Key', 'Sent c'] },
@@ -25,7 +25,7 @@ const rsa = {
       },
       {
         title: 'Check Bob’s exponents',
-        explanation: 'Bob pairs public e = 3 with private d = 27. Their product leaves remainder 1 when divided by 40. This lets the second power undo the first modulo 55.',
+        explanation: 'Bob pairs public e = 3 with private d = 27. Their product is 81, one more than twice 40. This lets the second power undo the first modulo 55.',
         formula: '(p − 1)(q − 1) = 4 × 10 = 40',
         calculation: '3 × 27 mod 40 = 1',
         alice: [null, null], bob: [null, null],
@@ -40,7 +40,9 @@ const rsa = {
       },
       {
         title: 'Alice sends the ciphertext',
-        explanation: 'Alice raises her message to the public exponent and sends the remainder, called ciphertext. With these tiny numbers, some messages encrypt to themselves.',
+        explanation: ciphertext === m
+          ? 'The ciphertext matches the message. Anyone reading the arrow can see what Alice sent. This number encrypts to itself.'
+          : 'Alice raises her message to the public exponent. Dividing by 55 leaves the remainder she sends, called the ciphertext.',
         formula: 'c = m^e mod n',
         calculation: `${m}^${e} mod ${n} = ${ciphertext}`,
         message: { from: 'alice', symbol: 'c', text: `c = ${ciphertext}` },
@@ -49,6 +51,7 @@ const rsa = {
       {
         title: 'Bob reads the message',
         explanation: `Bob raises the ciphertext to his private exponent and takes the remainder. He recovers Alice’s original message, ${recovered}.`,
+        experiment: { id: 'm', value: ciphertext === m ? 7 : 11, prompt: ciphertext === m ? 'Try a different message' : 'Which messages stay unchanged?' },
         formula: 'm = c^d mod n',
         calculation: `${ciphertext}^${d} mod ${n} = ${recovered}`,
         alice: [key, ciphertext], bob: [ciphertext, recovered],

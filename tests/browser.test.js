@@ -75,7 +75,10 @@ test('offline Firefox lesson', { timeout: 60000 }, async t => {
   assert.equal(await read('#bob dl div:last-child dd'), '15');
   assert.equal(await read('#alice dl div:last-child dd'), '15');
 
-  await run('document.querySelector("#a").value = "1"; document.querySelector("#a").dispatchEvent(new Event("input"))');
+  await click('.experiment');
+  assert.equal(await run('return document.activeElement.value'), '1');
+  await run('document.activeElement.blur()');
+  assert.equal(await read('#count'), 'Step 1 of 5');
   await click('#steps .step:last-child button');
   assert.match(await read('.details:not([hidden]) p'), /19 matches public B/);
   for (const person of ['#alice', '#bob']) {
@@ -158,6 +161,10 @@ test('offline Firefox lesson', { timeout: 60000 }, async t => {
   assert.equal(await read('#bob dl div:last-child dd'), '7');
   assert.equal(await read('.math strong sup'), '27');
   await screenshot('rsa');
+  await click('.experiment');
+  await click('.packet.alice');
+  assert.equal(await read('.packet.alice'), 'c = 11');
+  assert.match(await read('.details:not([hidden]) p'), /encrypts to itself/);
   await checkEdits('#m', ['7', 'c = 13'], ['8', 'c = 17']);
   await click('#reset');
   await click('#dh');
@@ -178,6 +185,103 @@ test('offline Firefox lesson', { timeout: 60000 }, async t => {
   assert.deepEqual(await run(`return performance.getEntriesByType('resource')
     .filter(entry => !entry.name.startsWith('file:')).map(entry => entry.name)`), []);
 
+  const edit = (selector, value) => run(`
+    const box = document.querySelector('${selector}');
+    box.value = '${value}';
+    box.dispatchEvent(new Event('input'));
+  `);
+  await resize(1366, 1050);
+  await click('#ecc');
+  await resize(1280, 800);
+  assert.ok(await run('return document.querySelector("#play").getBoundingClientRect().bottom <= innerHeight'));
+  await resize(1366, 1050);
+  assert.equal(await read('#error'), '');
+  assert.equal(await read('#count'), 'Step 1 of 8');
+  assert.match(await read('#parameters'), /G = \(5, 1\).*order 19/);
+  assert.equal(await run('return document.querySelectorAll("#plot [data-point]").length'), 18);
+  await screenshot('finite');
+  await click('#next');
+  assert.match(await read('.math'), /\(10, 6\)/);
+  await screenshot('addition');
+  await click('#next');
+  assert.match(await read('.math'), /\(6, 3\)/);
+  await click('#next');
+  assert.equal(await read('.multiples output'), '3G = (10, 6)');
+  await click('#play');
+  await edit('.multiples input', '2');
+  assert.equal(await read('#play'), 'Play');
+  assert.equal(await read('.multiples output'), '2G = (6, 3)');
+  assert.match(await read('#point-result'), /\(6, 3\)/);
+  await click('#messages .alice');
+  assert.match(await read('#messages .alice'), /\(10, 6\)/);
+  await click('#steps .step:last-child button');
+  assert.match(await read('#messages .bob'), /\(0, 6\)/);
+  for (const person of ['#alice', '#bob']) {
+    assert.equal(await read(person + ' dl div:last-child dd'), '(6, 3)');
+  }
+  await screenshot('ecdh');
+  await click('#play');
+  await click('#pick-q');
+  await run(`const dot = [...document.querySelectorAll('#plot circle')].find(dot => dot.textContent === '(5, 16)');
+    dot.dispatchEvent(new MouseEvent('click', { bubbles: true }));`);
+  assert.equal(await read('#play'), 'Play');
+  assert.equal(await read('#count'), 'Step 1 of 8');
+  await click('#next');
+  assert.match(await read('#point-result'), /∞/);
+  await run('document.querySelector("#point-q").focus()');
+  const previousQ = await run('return document.activeElement.selectedIndex');
+  await press('\uE014');
+  assert.equal(await run('return document.activeElement.selectedIndex'), previousQ + 1);
+  assert.equal(await read('#count'), 'Step 1 of 8');
+  await click('#real');
+  assert.equal(await run('return document.querySelector(".stage").getClientRects().length'), 0);
+  assert.match(await read('#operation'), /chord/);
+  assert.ok(await run('return document.querySelector("#plot .continuous").getTotalLength() > 100'));
+  await screenshot('real');
+  await click('#tangent');
+  assert.match(await read('#operation'), /tangent/);
+  assert.match(await read('#real-math'), /2P/);
+  await edit('#coef-a', '0');
+  await edit('#coef-b', '0');
+  assert.match(await read('#curve-error'), /singular/i);
+  assert.equal(await read('#plot'), '');
+  await click('#finite');
+  assert.match(await read('#curve-error'), /singular/i);
+  assert.equal(await read('#messages'), '');
+  assert.ok(await run('return document.querySelector("#play").disabled'));
+  for (const value of ['', '10', '2.5']) {
+    await edit('#coef-a', value);
+    assert.ok(await read('#curve-error'));
+    assert.equal(await read('#plot'), '');
+  }
+  await edit('#coef-a', '-1');
+  await edit('#prime', '13');
+  assert.equal(await read('#curve-error'), '');
+  assert.match(await read('#equation'), /− 1x.*mod 13/);
+  await edit('#u', '0');
+  assert.ok(await read('#error'));
+  assert.equal(await read('#messages'), '');
+  await edit('#coef-b', '');
+  await edit('#v', 'x');
+  await click('#bob [data-change="1"]');
+  await edit('#u', '8');
+  await click('#alice [data-change="1"]');
+  assert.deepEqual(await run('return ["#v", "#u"].map(id => document.querySelector(id).value)'), ['7', '9']);
+  assert.equal(await read('#error'), '');
+  assert.equal(await read('#messages'), '');
+  assert.ok(await run('return document.querySelector("#play").disabled'));
+  await edit('#coef-b', '0');
+  assert.equal(await read('#count'), 'Step 1 of 8');
+  await click('#example');
+  assert.equal(await read('#count'), 'Step 1 of 8');
+  assert.match(await read('#equation'), /mod 17/);
+  await click('#real');
+  await click('#dh');
+  assert.equal(await read('#count'), 'Step 1 of 5');
+  assert.ok(await run('return document.querySelector(".stage").getClientRects().length'));
+  assert.deepEqual(await run(`return performance.getEntriesByType('resource')
+    .filter(entry => !entry.name.startsWith('file:')).map(entry => entry.name)`), []);
+
   await resize(1280, 1300);
   for (const width of [320, 390, 768, 924, 1200]) {
     const wrapper = join(folder, 'screen.html');
@@ -185,13 +289,14 @@ test('offline Firefox lesson', { timeout: 60000 }, async t => {
     await request(root + '/url', { url: pathToFileURL(wrapper).href + '?' + width });
     await request(root + '/frame', { id: 0 });
     assert.equal(await run('return innerWidth'), width);
-    for (const selector of ['#dh', '#rsa']) {
+    for (const selector of ['#dh', '#rsa', '#ecc']) {
+      const count = selector === '#ecc' ? 8 : 5;
       await click(selector);
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < count; i++) {
         if (i) await click('#next');
-        assert.equal(await read('#count'), `Step ${i + 1} of 5`);
+        assert.equal(await read('#count'), `Step ${i + 1} of ${count}`);
         assert.ok(await run('return document.querySelector(".math").getBoundingClientRect().width > 0'));
-        const overflow = await run(`return [...document.querySelectorAll('html, .heading, #parameters, .person, .values, .math, .step, .controls, .private, dl div')]
+        const overflow = await run(`return [...document.querySelectorAll('html, .heading, #parameters, .person, .values, .math, .step, .controls, .private, dl div, .plot-grid, .point-row, #lessons, .packet, #steps')]
           .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.tagName)`);
         assert.deepEqual(overflow, [], `${width}px ${selector} step ${i + 1}`);
       }

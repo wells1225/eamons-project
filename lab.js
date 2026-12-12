@@ -1,9 +1,10 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const lessons = { dh: diffieHellman, rsa };
+const lessons = { dh: diffieHellman, rsa, ecc };
 const guide = document.querySelector('dialog');
 const play = byId('play');
+const curves = createCurveView(recalculate);
 let lesson;
 let steps = [];
 let cursor = 0;
@@ -14,6 +15,11 @@ function selectLesson(id) {
   for (const button of byId('lessons').children) {
     button.setAttribute('aria-pressed', button.id === id);
   }
+  byId('workbench').hidden = lesson !== ecc;
+  document.querySelector('.panels').classList.toggle('ecc', lesson === ecc);
+  document.querySelector('.panels').classList.remove('real');
+  byId('geometry').hidden = true;
+  byId('diagram-title').lastChild.textContent = ' Exchange diagram';
   byId('title').textContent = lesson.title;
   byId('description').textContent = lesson.description;
   byId('parameters').innerHTML = lesson.parameters.map(value => `<span>${value}</span>`).join('');
@@ -45,12 +51,13 @@ function selectLesson(id) {
       }
     }
   }
-  recalculate();
+  if (lesson === ecc) curves.reset();
+  else recalculate();
 }
 
 function recalculate() {
   pause();
-  const numbers = {};
+  const numbers = lesson === ecc ? curves.inputs() : {};
   const errors = [];
   for (const { input } of Object.values(lesson.people)) {
     if (!input) continue;
@@ -59,10 +66,10 @@ function recalculate() {
     const valid = /^\d+$/.test(box.value) && number >= input.min && number <= input.max;
     box.setAttribute('aria-invalid', !valid);
     if (!valid) errors.push(`Enter a whole number from ${input.min} to ${input.max} for ${input.id}.`);
-    numbers[input.id] = number;
+    if (numbers) numbers[input.id] = number;
   }
   byId('error').textContent = errors.join(' ');
-  steps = errors.length ? [] : lesson.trace(numbers);
+  steps = errors.length || !numbers ? [] : lesson.trace(numbers);
   byId('steps').replaceChildren();
   byId('messages').replaceChildren();
   steps.forEach(({ title, message }, index) => {
@@ -84,7 +91,8 @@ function recalculate() {
       byId('messages').append(packet);
     }
   });
-  if (!steps.length) byId('steps').textContent = 'Correct the highlighted input to see the calculations.';
+  if (!steps.length) byId('steps').textContent = byId('curve-error').textContent && lesson === ecc
+    ? 'Choose a valid curve to see its calculations.' : 'Correct the highlighted input to see the calculations.';
   render(0);
 }
 
@@ -95,6 +103,7 @@ function equation(text) {
 function render(index) {
   cursor = index;
   const step = steps[cursor];
+  if (lesson === ecc) curves.render(step);
   byId('count').textContent = step ? `Step ${cursor + 1} of ${steps.length}` : 'Paused';
   byId('back').setAttribute('aria-disabled', !cursor);
   byId('next').setAttribute('aria-disabled', cursor >= steps.length - 1);
@@ -119,15 +128,33 @@ function render(index) {
     const detail = row.querySelector('.details');
     const selected = i === cursor;
     row.classList.toggle('past', i < cursor);
+    row.firstElementChild.setAttribute('aria-expanded', selected);
     row.firstElementChild.setAttribute('aria-current', selected ? 'step' : 'false');
     detail.hidden = !selected;
     detail.innerHTML = selected ? `
       <h3>${step.title}</h3>
       <div class="math">${equation(step.formula)}<strong>${equation(step.calculation)}</strong></div>
       <p>${step.explanation}</p>` : '';
+    if (selected && step.multiples?.length > 1) {
+      curves.showMultiples(detail, step.multiples);
+      detail.querySelector('input').addEventListener('input', pause);
+    }
+    if (selected && step.experiment) {
+      const { id, value, prompt } = step.experiment;
+      const button = document.createElement('button');
+      button.className = 'experiment';
+      button.textContent = `${prompt} Try ${id} = ${value}`;
+      button.onclick = () => {
+        const field = byId(id);
+        field.value = value;
+        recalculate();
+        field.focus();
+      };
+      detail.append(button);
+    }
   });
   byId('announce').textContent = step
-    ? `${byId('count').textContent}. ${step.title}. ${step.calculation.replace('^', ' to the power of ')}. ${step.explanation}`
+    ? `${byId('count').textContent}. ${step.title}. ${step.calculation.replaceAll('^', ' to the power of ')}. ${step.explanation}`
     : '';
 }
 
@@ -156,6 +183,7 @@ function togglePlayback() {
   }, 4500);
 }
 
+byId('example').onclick = () => selectLesson('ecc');
 byId('back').onclick = () => seek(cursor - 1);
 byId('next').onclick = () => seek(cursor + 1);
 byId('reset').onclick = () => seek(0);
@@ -172,7 +200,7 @@ byId('guide').onclick = () => {
 byId('close').onclick = () => guide.close();
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || guide.open || event.altKey || event.ctrlKey || event.metaKey ||
-      event.shiftKey || event.target.matches('input')) return;
+      event.shiftKey || !steps.length || event.target.matches('input, select')) return;
   if (event.key === 'ArrowLeft') seek(cursor - 1);
   else if (event.key === 'ArrowRight') seek(cursor + 1);
   else if (event.key === ' ' && !event.target.closest('button')) {
