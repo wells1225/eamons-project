@@ -239,7 +239,7 @@ dd { font: 600 1rem ui-monospace, monospace; color: #96a1b3; }
 .step svg { margin-left: auto; width: 16px; }
 .step [aria-current=step] { color: var(--blue); }
 .step [aria-current=step] svg { transform: rotate(90deg); }
-.past button span { color: var(--blue); background: #dbe7ff; }
+.past button .number { color: var(--blue); background: #dbe7ff; }
 .step [aria-current=step] .number { color: white; background: var(--blue); }
 .step:has([aria-current=step]) { background: var(--pale); border-radius: 13px; }
 .details { padding: 0 14px 16px; }
@@ -349,4 +349,92 @@ kbd { border: 1px solid var(--line); padding: 2px 4px; border-radius: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+[hidden] { display: none !important; }
+.heading { gap: 8px; flex-wrap: wrap; }
+
+.modes { display: flex; padding: 4px; background: #eaf0f9; border-radius: 12px; }
+.modes button { color: var(--muted); flex: 1; min-height: 36px; }
+.modes [aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 4px #17294c20; }
+#workbench { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.plot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 1fr); align-items: center; gap: 14px; margin-top: 10px; }
+#plot { width: 100%; height: auto; max-height: 320px; justify-self: center; stroke: none; }
+#plot text { font: 12px system-ui, sans-serif; fill: var(--muted); }
+#plot .grid { stroke: #e3eaf4; stroke-width: 1; }
+#plot .axis { stroke: #aab9ce; stroke-width: 1.5; }
+#plot .continuous { stroke: var(--blue); stroke-width: 2.5; }
+#plot .reflection { stroke: #b45208; stroke-dasharray: 4 4; }
+#plot .secant { stroke: #66758a; }
+#plot .ring { stroke: #c45b07; stroke-width: 2.5; pointer-events: none; }
+#plot [data-point] { cursor: pointer; stroke: transparent; stroke-width: 7; }
+#plot [data-point]:hover { stroke: #2357db33; }
+.settings, #geometry { font-size: .9rem; color: var(--muted); }
+#equation { color: var(--ink); font-size: 1rem; }
+.coefficients, .point-row { display: flex; gap: 6px; margin: 10px 0; align-items: center; }
+.coefficients label { flex: 1; font-weight: 600; }
+.coefficients input, select {
+  border: 1px solid #bdcadc;
+  width: 100%;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 4px;
+  background-color: white;
+}
+.point-row button { padding: 4px; min-width: 32px; min-height: 36px; }
+#pick-p { color: #08756c; background: #dcf8f1; }
+#pick-q { color: #6741bd; background: #f0ebff; }
+.point-row [aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }
+#point-result { color: #a14405; font-weight: 650; }
+#curve-error { color: #9f1731; }
+#example { color: var(--blue); padding: 4px 0; font-size: .84rem; }
+#construction .modes, #real-math { margin: 12px 0; }
+#geometry { padding: 8px 22px 22px; }
+#geometry h3 { color: var(--ink); }
+#real-math { background: var(--pale); padding-block: 15px; }
+.real :is(.stage, .controls, #steps, #error) { display: none; }
+.ecc #parameters { font-size: .88rem; color: var(--blue); font-weight: 650; }
+.ecc .stage { padding-block: 16px; }
+.ecc .person img { width: 36px; height: 36px; display: inline; vertical-align: middle; margin-right: 8px; }
+.ecc .person h3 { display: inline; font-size: 1rem; }
+.ecc .values { margin-top: 12px; }
+.ecc .private { padding-block: 7px; min-height: 0; }
+.ecc dl div { flex-wrap: wrap; justify-content: space-around; gap: 2px 6px; padding-block: 4px; }
+.ecc .math, .ecc .details p { overflow-wrap: anywhere; }
+.ecc .math strong { font-size: .95rem; }
+.ecc .controls { position: sticky; bottom: 0; z-index: 2; background: white; border-radius: 0 0 20px 20px; }
+.real #workbench { border-bottom: 0; }
+.multiples { display: grid; gap: 4px; margin-top: 12px; font-size: .9rem; font-weight: 650; }
+.multiples input { width: 100%; height: 30px; margin: 0; accent-color: var(--blue); }
+.multiples output { text-align: center; color: var(--blue); }
+#plot text { paint-order: stroke; stroke: white; stroke-width: 3px; }
+.ecc .step button { min-height: 48px; padding-block: 8px; }
+@media (max-width: 920px) {
+  .ecc #steps:has(.step) { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  .ecc .step button { padding: 4px 0; }
+}
+@media (max-width: 600px) {
+  #lessons svg { display: none; }
+  #workbench { padding: 12px; }
+  .plot-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #plot { max-height: 255px; }
+  .ecc .person img { width: 26px; height: 26px; }
+  .ecc .packet span { font-size: .72rem; max-width: 90%; }
+  .ecc dl div { flex-direction: column; }
+  .ecc .step button .number { width: 25px; height: 25px; }
+  .ecc #steps { padding-inline: 6px; }
+}
+
+.step .experiment {
+  width: auto;
+  padding: 8px 10px;
+  min-height: 40px;
+  margin-top: 10px;
+  color: var(--blue);
+  font-size: .86rem;
+  border: 1px solid #b9cff6;
+  background: white;
 }

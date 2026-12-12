@@ -18,7 +18,7 @@ function eccSum(P, Q, { a, p }) {
 
 const ecc = {
   title: 'Elliptic curve cryptography',
-  description: 'How can Alice and Bob agree on a point by adding points on a curve?',
+  description: 'Explore point addition, then follow Alice and Bob’s Diffie–Hellman exchange (ECDH).',
   parameters: [],
   people: {
     alice: { input: { id: 'u', label: 'Private u', min: 1, max: 18, initial: 3 }, rows: ['Received B', 'Shared point'] },
@@ -95,14 +95,16 @@ const ecc = {
         ...step,
         explanation: `${doubling ? 'For equal points, use the tangent slope.' : 'Find the slope between the two points.'} To divide modulo ${p}, multiply by the denominator’s inverse. Reduce each coordinate modulo ${p}.`,
         formula: doubling ? 'm = (3x₁² + a) / (2y₁)' : 'm = (y₂ − y₁) / (x₂ − x₁)',
-        calculation: `m = ${fraction}. ${denominator} × ${inverse} ≡ 1 mod ${p}, so m = ${numerator} × ${inverse} mod ${p} = ${slope}. ` +
-          `x = (${slope}² − ${left.x} − ${right.x}) mod ${p} = ${point.x}. ` +
-          `y = (${slope} × (${left.x} − ${point.x}) − ${left.y}) mod ${p} = ${point.y}. ${sum} = ${format(point)}`,
+        calculation: `m = ${fraction}\n${denominator} × ${inverse} ≡ 1 mod ${p}\nm = ${numerator} × ${inverse} mod ${p} = ${slope}\n` +
+          `x = (${slope}² − ${left.x} − ${right.x}) mod ${p} = ${point.x}\n` +
+          `y = (${slope} × (${left.x} − ${point.x}) − ${left.y}) mod ${p} = ${point.y}\n${sum} = ${format(point)}`,
       };
     }
 
-    const previous = multiply(u - 1, G);
-    const A = curve.add(previous, G);
+    const multiples = [null];
+    for (let i = 1; i <= u; i++) multiples.push(curve.add(multiples[i - 1], G));
+    const previous = multiples[u - 1];
+    const A = multiples[u];
     const B = multiply(v, G);
     const alice = multiply(u, B);
     const bob = multiply(v, A);
@@ -123,7 +125,7 @@ const ecc = {
         title: 'Choose a curve and base point',
         explanation: 'The dots satisfy the equation using remainders modulo p. Everyone knows the curve and G. The order counts additions of G until we reach ∞, the point at infinity.',
         formula: 'y² ≡ x³ + ax + b (mod p)',
-        calculation: `y² ≡ x³ ${signed(a)}x ${signed(b)} (mod ${p}). G = ${format(G)}. Order = ${order}, so ${order}G = ∞`,
+        calculation: `y² ≡ x³ ${signed(a)}x ${signed(b)} (mod ${p})\nG = ${format(G)}\nOrder = ${order}, so ${order}G = ∞`,
         focus: G, alice: [null, null], bob: [null, null],
       },
       workedSum('Add P + Q', P, Q),
@@ -132,6 +134,7 @@ const ecc = {
         title: 'Multiply G by u',
         explanation: 'Scalar multiplication adds copies of the same point. Alice uses her private multiplier u. The practice points P and Q do not affect the exchange.',
         formula: 'A = uG',
+        multiples: multiples.slice(1),
         calculation: u === 1 ? `1G = ${format(G)}`
           : `${u - 1}G = ${format(previous)}. ${u}G = ${format(previous)} + ${format(G)} = ${publicA}`,
         focus: A, alice: [null, null], bob: [null, null],

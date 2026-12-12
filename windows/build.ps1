@@ -13,6 +13,7 @@ $exe = Join-Path $dist 'EamonsCipherLab.exe'
 $files = @(
     'index.html', 'styles.css', 'lab.js',
     'lessons/diffie-hellman.js', 'lessons/rsa.js',
+    'lessons/ecc.js', 'lessons/curve-view.js',
     'assets/icon.svg', 'assets/alice.svg', 'assets/bob.svg'
 )
 $resources = foreach ($name in $files) {
