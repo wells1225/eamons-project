@@ -60,13 +60,13 @@ function recalculate() {
   const numbers = lesson === ecc ? curves.inputs() : {};
   const errors = [];
   for (const { input } of Object.values(lesson.people)) {
-    if (!input || !numbers) continue;
+    if (!input) continue;
     const box = byId(input.id);
     const number = Number(box.value);
     const valid = /^\d+$/.test(box.value) && number >= input.min && number <= input.max;
     box.setAttribute('aria-invalid', !valid);
     if (!valid) errors.push(`Enter a whole number from ${input.min} to ${input.max} for ${input.id}.`);
-    numbers[input.id] = number;
+    if (numbers) numbers[input.id] = number;
   }
   byId('error').textContent = errors.join(' ');
   steps = errors.length || !numbers ? [] : lesson.trace(numbers);
